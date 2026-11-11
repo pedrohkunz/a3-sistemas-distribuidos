@@ -9,10 +9,12 @@ export default [
       globals: {
         process: "readonly",
         console: "readonly",
+        TextEncoder: "readonly",
       },
     },
     rules: {
       semi: ["error", "always"],
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
     },
   },
 ];
