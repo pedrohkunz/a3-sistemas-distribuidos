@@ -31,4 +31,9 @@ export class UserController {
     await UserService.remove(req.params.id, req.expectedVersion);
     return res.status(204).send();
   }
+
+  static async removeMe(req, res) {
+    await UserService.removeSelf(req.user.id);
+    return res.status(204).send();
+  }
 }

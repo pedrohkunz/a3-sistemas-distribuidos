@@ -7,6 +7,7 @@ import { Role } from "../enums/role.js";
 const router = Router();
 
 router.get("/me", authenticate, UserController.me);
+router.delete("/me", authenticate, UserController.removeMe);
 router.get("/", authenticate, authorize(Role.ADMIN), UserController.list);
 router.patch("/:id/role", authenticate, authorize(Role.ADMIN), requireIfMatch, UserController.updateRole);
 router.delete("/:id", authenticate, authorize(Role.ADMIN), requireIfMatch, UserController.remove);
