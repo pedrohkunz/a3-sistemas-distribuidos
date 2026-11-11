@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { ValidationError } from "../errors/ValidationError.js";
+import { BaseValidator } from "./BaseValidator.js";
 import { ROLES } from "../enums/role.js";
 
-export class UserValidator {
+export class UserValidator extends BaseValidator {
 
   static #listQuerySchema = z.object({
     page: z.coerce.number().int().positive().default(1),
@@ -13,23 +13,11 @@ export class UserValidator {
     role: z.enum(ROLES),
   });
 
-  static #parse(schema, data) {
-    const result = schema.safeParse(data);
-    if (!result.success) {
-      const details = result.error.issues.map((issue) => ({
-        field: issue.path.join("."),
-        message: issue.message,
-      }));
-      throw new ValidationError("Dados de entrada inválidos", details);
-    }
-    return result.data;
-  }
-
   static validateListQuery(query) {
-    return UserValidator.#parse(UserValidator.#listQuerySchema, query);
+    return UserValidator.parse(UserValidator.#listQuerySchema, query);
   }
 
   static validateUpdateRole(body) {
-    return UserValidator.#parse(UserValidator.#updateRoleSchema, body);
+    return UserValidator.parse(UserValidator.#updateRoleSchema, body);
   }
 }
