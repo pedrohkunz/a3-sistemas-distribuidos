@@ -5,17 +5,15 @@ import { PreconditionFailedError } from "../errors/PreconditionFailedError.js";
 
 export class UserService {
 
-  static #userRepository = new UserRepository();
-
   static async getById(id) {
-    const user = await UserService.#userRepository.find(id);
+    const user = await UserRepository.find(id);
     if (!user) throw new UserNotFoundError();
     return user;
   }
 
   static async list({ page, limit }) {
     const skip = (page - 1) * limit;
-    const { data, total } = await UserService.#userRepository.findManyPaginated({
+    const { data, total } = await UserRepository.findManyPaginated({
       skip,
       take: limit,
       orderBy: { createdAt: "desc" },
@@ -24,31 +22,31 @@ export class UserService {
   }
 
   static async updateRole(id, role, expectedVersion) {
-    const { count } = await UserService.#userRepository.update(id, expectedVersion, { role });
+    const { count } = await UserRepository.update(id, expectedVersion, { role });
     if (count === 0) await UserService.#throwConflictOrNotFound(id);
-    return UserService.#userRepository.find(id);
+    return UserRepository.find(id);
   }
 
   static async remove(id, expectedVersion) {
-    const user = await UserService.#userRepository.find(id);
+    const user = await UserRepository.find(id);
     if (!user) throw new UserNotFoundError();
 
-    const { count } = await UserService.#userRepository.delete(id, expectedVersion);
+    const { count } = await UserRepository.delete(id, expectedVersion);
     if (count === 0) await UserService.#throwConflictOrNotFound(id);
 
     await deleteFirebaseUser(user.firebaseUid);
   }
 
   static async removeSelf(id) {
-    const user = await UserService.#userRepository.find(id);
+    const user = await UserRepository.find(id);
     if (!user) throw new UserNotFoundError();
 
-    await UserService.#userRepository.delete(id, user.version);
+    await UserRepository.delete(id, user.version);
     await deleteFirebaseUser(user.firebaseUid);
   }
 
   static async #throwConflictOrNotFound(id) {
-    const existing = await UserService.#userRepository.find(id);
+    const existing = await UserRepository.find(id);
     if (!existing) throw new UserNotFoundError();
     throw new PreconditionFailedError("A versão informada não confere com a atual", "VERSION_MISMATCH");
   }

@@ -4,14 +4,12 @@ import { signToken } from "../utils/token.js";
 
 export class AuthService {
 
-  static #userRepository = new UserRepository();
-
   static async signup({ name, email, password }) {
     const firebaseUser = await createFirebaseUser({ email, password, name });
 
     let user;
     try {
-      user = await AuthService.#userRepository.create({
+      user = await UserRepository.create({
         firebaseUid: firebaseUser.uid,
         email: firebaseUser.email,
         name: firebaseUser.name,
@@ -28,7 +26,7 @@ export class AuthService {
   static async signin({ email, password }) {
     const firebaseUser = await signInWithPassword(email, password);
 
-    const user = await AuthService.#userRepository.upsertByFirebaseUid({
+    const user = await UserRepository.upsertByFirebaseUid({
       firebaseUid: firebaseUser.uid,
       email: firebaseUser.email,
       name: firebaseUser.name,
