@@ -1,4 +1,4 @@
-import { verifyToken } from "../utils/token.js";
+import { Token } from "../utils/token.js";
 import { UnauthorizedError } from "../errors/UnauthorizedError.js";
 import { ForbiddenError } from "../errors/ForbiddenError.js";
 
@@ -9,7 +9,7 @@ export const authenticate = async (req, _res, next) => {
   if (scheme !== "Bearer" || !token) return next(new UnauthorizedError("Token de autenticação ausente", "MISSING_TOKEN"));
 
   try {
-    const { payload } = await verifyToken(token);
+    const { payload } = await Token.verify(token);
     req.user = { id: payload.sub, role: payload.role };
     return next();
   } catch {

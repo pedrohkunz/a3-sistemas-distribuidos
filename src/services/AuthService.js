@@ -1,11 +1,11 @@
 import { UserRepository } from "../repositories/UserRepository.js";
-import { createFirebaseUser, deleteFirebaseUser, signInWithPassword } from "../config/firebase.js";
-import { signToken } from "../utils/token.js";
+import { Firebase } from "../config/firebase.js";
+import { Token } from "../utils/token.js";
 
 export class AuthService {
 
   static async signup({ name, email, password }) {
-    const firebaseUser = await createFirebaseUser({ email, password, name });
+    const firebaseUser = await Firebase.createUser({ email, password, name });
 
     let user;
     try {
@@ -15,16 +15,16 @@ export class AuthService {
         name: firebaseUser.name,
       });
     } catch (error) {
-      await deleteFirebaseUser(firebaseUser.uid);
+      await Firebase.deleteUser(firebaseUser.uid);
       throw error;
     }
 
-    const token = await signToken({ sub: user.id, role: user.role });
+    const token = await Token.sign({ sub: user.id, role: user.role });
     return { token, user };
   }
 
   static async signin({ email, password }) {
-    const firebaseUser = await signInWithPassword(email, password);
+    const firebaseUser = await Firebase.signInWithPassword(email, password);
 
     const user = await UserRepository.upsertByFirebaseUid({
       firebaseUid: firebaseUser.uid,
@@ -32,7 +32,7 @@ export class AuthService {
       name: firebaseUser.name,
     });
 
-    const token = await signToken({ sub: user.id, role: user.role });
+    const token = await Token.sign({ sub: user.id, role: user.role });
     return { token, user };
   }
 }

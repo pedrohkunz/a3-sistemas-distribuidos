@@ -1,13 +1,19 @@
 import { SignJWT, jwtVerify } from "jose";
 import { env } from "../config/env.js";
 
-const secret = new TextEncoder().encode(env.jwt.secret);
+export class Token {
 
-export const signToken = ({ sub, role }) =>
-  new SignJWT({ role })
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(sub)
-    .setExpirationTime(env.jwt.expiresIn)
-    .sign(secret);
+  static #secret = new TextEncoder().encode(env.jwt.secret);
 
-export const verifyToken = (token) => jwtVerify(token, secret);
+  static sign({ sub, role }) {
+    return new SignJWT({ role })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject(sub)
+      .setExpirationTime(env.jwt.expiresIn)
+      .sign(Token.#secret);
+  }
+
+  static verify(token) {
+    return jwtVerify(token, Token.#secret);
+  }
+}

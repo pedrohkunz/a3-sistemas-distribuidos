@@ -1,5 +1,5 @@
 import { UserRepository } from "../repositories/UserRepository.js";
-import { deleteFirebaseUser } from "../config/firebase.js";
+import { Firebase } from "../config/firebase.js";
 import { UserNotFoundError } from "../errors/UserNotFoundError.js";
 import { PreconditionFailedError } from "../errors/PreconditionFailedError.js";
 
@@ -34,7 +34,7 @@ export class UserService {
     const { count } = await UserRepository.delete(id, expectedVersion);
     if (count === 0) await UserService.#throwConflictOrNotFound(id);
 
-    await deleteFirebaseUser(user.firebaseUid);
+    await Firebase.deleteUser(user.firebaseUid);
   }
 
   static async removeSelf(id) {
@@ -42,7 +42,7 @@ export class UserService {
     if (!user) throw new UserNotFoundError();
 
     await UserRepository.delete(id, user.version);
-    await deleteFirebaseUser(user.firebaseUid);
+    await Firebase.deleteUser(user.firebaseUid);
   }
 
   static async #throwConflictOrNotFound(id) {
