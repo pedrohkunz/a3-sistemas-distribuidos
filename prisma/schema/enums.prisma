@@ -3,3 +3,9 @@ enum Role {
   ORGANIZER
   CUSTOMER
 }
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELED
+}
