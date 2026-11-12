@@ -1,4 +1,6 @@
 import { EventRepository } from "../repositories/EventRepository.js";
+import { TicketTypeRepository } from "../repositories/TicketTypeRepository.js";
+import { EventWithoutTicketTypesError } from "../errors/EventWithoutTicketTypesError.js";
 import { EventStatus } from "../enums/eventStatus.js";
 import { Role } from "../enums/role.js";
 import { EventNotFoundError } from "../errors/EventNotFoundError.js";
@@ -33,6 +35,13 @@ export class EventService {
     return event;
   }
 
+  static async getManageable(id, user) {
+    const event = await EventRepository.find(id);
+    if (!event) throw new EventNotFoundError();
+    if (!EventService.#canManage(event, user)) throw new ForbiddenError("Apenas o organizador do evento ou um admin pode alterá-lo", "NOT_EVENT_OWNER");
+    return event;
+  }
+
   static async create(organizerId, data) {
     return EventRepository.create({ ...data, organizerId });
   }
@@ -52,6 +61,7 @@ export class EventService {
     const event = await EventService.#findForWrite(id, user, expectedVersion);
     if (event.status !== EventStatus.DRAFT) throw new InvalidEventStatusTransitionError();
     if (event.startsAt <= new Date()) throw new EventAlreadyStartedError();
+    if (!(await TicketTypeRepository.existsByEvent(id))) throw new EventWithoutTicketTypesError();
 
     return EventService.#updateVersioned(id, expectedVersion, { status: EventStatus.PUBLISHED });
   }
@@ -82,9 +92,7 @@ export class EventService {
   }
 
   static async #findForWrite(id, user, expectedVersion) {
-    const event = await EventRepository.find(id);
-    if (!event) throw new EventNotFoundError();
-    if (!EventService.#canManage(event, user)) throw new ForbiddenError("Apenas o organizador do evento ou um admin pode alterá-lo", "NOT_EVENT_OWNER");
+    const event = await EventService.getManageable(id, user);
     if (event.version !== expectedVersion) throw new PreconditionFailedError("A versão informada não confere com a atual", "VERSION_MISMATCH");
     return event;
   }
