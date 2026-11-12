@@ -1,4 +1,6 @@
 import { UserRepository } from "../repositories/UserRepository.js";
+import { EventRepository } from "../repositories/EventRepository.js";
+import { UserHasEventsError } from "../errors/UserHasEventsError.js";
 import { Firebase } from "../config/firebase.js";
 import { UserNotFoundError } from "../errors/UserNotFoundError.js";
 import { PreconditionFailedError } from "../errors/PreconditionFailedError.js";
@@ -30,6 +32,7 @@ export class UserService {
   static async remove(id, expectedVersion) {
     const user = await UserRepository.find(id);
     if (!user) throw new UserNotFoundError();
+    if (await EventRepository.existsByOrganizer(id)) throw new UserHasEventsError();
 
     const { count } = await UserRepository.delete(id, expectedVersion);
     if (count === 0) await UserService.#throwConflictOrNotFound(id);
@@ -40,6 +43,7 @@ export class UserService {
   static async removeSelf(id) {
     const user = await UserRepository.find(id);
     if (!user) throw new UserNotFoundError();
+    if (await EventRepository.existsByOrganizer(id)) throw new UserHasEventsError();
 
     await UserRepository.delete(id, user.version);
     await Firebase.deleteUser(user.firebaseUid);

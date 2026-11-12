@@ -17,7 +17,12 @@ export const authenticate = async (req, _res, next) => {
   }
 };
 
-export const authorize = (...roles) => (req, _res, next) => {
+export const optionalAuthenticate = (req, res, next) => {
+  if (!req.headers.authorization) return next();
+  return authenticate(req, res, next);
+};
+
+export const authorize =(...roles) => (req, _res, next) => {
   if (!req.user) return next(new UnauthorizedError());
   if (roles.length > 0 && !roles.includes(req.user.role)) return next(new ForbiddenError());
   return next();

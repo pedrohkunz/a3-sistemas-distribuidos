@@ -1,0 +1,18 @@
+model Event {
+  id          String      @id @default(uuid())
+  organizerId String
+  organizer   User        @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  title       String
+  description String?
+  venue       String
+  city        String
+  startsAt    DateTime
+  endsAt      DateTime
+  status      EventStatus @default(DRAFT)
+  version     Int         @default(1)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([city, startsAt])
+  @@index([organizerId])
+}
