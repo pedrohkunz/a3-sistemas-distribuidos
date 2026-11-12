@@ -1,0 +1,14 @@
+model TicketType {
+  id                String   @id @default(uuid())
+  eventId           String
+  event             Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name              String
+  priceCents        Int
+  totalQuantity     Int
+  availableQuantity Int
+  version           Int      @default(1)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([eventId, name])
+}
