@@ -1,11 +1,14 @@
 import { AppError } from "../errors/AppError.js";
 import { ConflictError } from "../errors/ConflictError.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
+import { BusinessRuleError } from "../errors/BusinessRuleError.js";
 
 const translatePrismaError = (err) => {
   switch (err.code) {
     case "P2002":
       return new ConflictError("Registro já existe", "UNIQUE_CONSTRAINT_VIOLATION");
+    case "P2003":
+      return new BusinessRuleError("Registro possui dependências vinculadas", "FOREIGN_KEY_CONSTRAINT");
     case "P2025":
       return new NotFoundError();
     case "P2034":
