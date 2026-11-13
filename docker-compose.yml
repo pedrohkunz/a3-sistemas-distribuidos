@@ -5,10 +5,11 @@ services:
       dockerfile: docker/Dockerfile
     ports:
       - "3000:3000"
+      - "5555:5555"
     volumes:
       - .:/usr/src/app
       - /usr/src/app/node_modules
-    command: npm run dev
+    command: sh -c "npm install && npx prisma migrate deploy && npx prisma generate && npm run dev"
     depends_on:
       db:
         condition: service_healthy
