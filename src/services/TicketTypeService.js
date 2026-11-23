@@ -41,7 +41,7 @@ export class TicketTypeService {
     if (ticketType.availableQuantity !== ticketType.totalQuantity) throw new TicketTypeHasSalesError();
     if (await OrderItemRepository.existsByTicketType(id)) throw new TicketTypeHasSalesError();
 
-    const { count } = await TicketTypeRepository.deleteUnsold(id, expectedVersion);
+    const { count } = await TicketTypeRepository.deleteUnsold(id, expectedVersion, ticketType.totalQuantity);
     if (count === 0) await TicketTypeService.#throwWriteFailure(id, expectedVersion, new TicketTypeHasSalesError());
   }
 
