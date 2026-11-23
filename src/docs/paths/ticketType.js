@@ -66,7 +66,7 @@ export const ticketTypePaths = {
     delete: {
       tags: ["Ticket types"],
       summary: "Exclui um tipo de ingresso (dono do evento ou ADMIN)",
-      description: "Lock otimista (If-Match). Tipos com vendas não podem ser excluídos.",
+      description: "Lock otimista (If-Match). Tipos com vendas (inclusive pedidos cancelados) não podem ser excluídos.",
       security: bearer,
       parameters: [ref("Id", "parameters"), ref("IfMatch", "parameters")],
       responses: {
