@@ -1,0 +1,15 @@
+model Order {
+  id             String      @id @default(uuid())
+  customerId     String
+  customer       User        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  status         OrderStatus @default(CONFIRMED)
+  totalCents     Int
+  idempotencyKey String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  items OrderItem[]
+
+  @@unique([customerId, idempotencyKey])
+  @@index([createdAt])
+}

@@ -10,5 +10,7 @@ model TicketType {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
+  orderItems OrderItem[]
+
   @@unique([eventId, name])
 }

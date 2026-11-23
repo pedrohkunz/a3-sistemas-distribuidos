@@ -1,7 +1,10 @@
 import { bearer, businessRule, jsonBody, noContent, notFound, ok, paginated, ref } from "../helpers.js";
 
 const userNotFound = notFound("USER_NOT_FOUND", "Usuário não encontrado");
-const userHasEvents = businessRule(["USER_HAS_EVENTS", "Usuário possui eventos e não pode ser excluído"]);
+const userHasEvents = businessRule(
+  ["USER_HAS_EVENTS", "Usuário possui eventos e não pode ser excluído"],
+  ["USER_HAS_ORDERS", "Usuário possui pedidos e não pode ser excluído"],
+);
 
 export const userPaths = {
   "/users/me": {

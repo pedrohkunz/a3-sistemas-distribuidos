@@ -1,4 +1,5 @@
 import { TicketTypeRepository } from "../repositories/TicketTypeRepository.js";
+import { OrderItemRepository } from "../repositories/OrderItemRepository.js";
 import { EventService } from "./EventService.js";
 import { EventStatus } from "../enums/eventStatus.js";
 import { TicketTypeNotFoundError } from "../errors/TicketTypeNotFoundError.js";
@@ -38,6 +39,7 @@ export class TicketTypeService {
   static async remove(id, user, expectedVersion) {
     const ticketType = await TicketTypeService.#findForWrite(id, user, expectedVersion);
     if (ticketType.availableQuantity !== ticketType.totalQuantity) throw new TicketTypeHasSalesError();
+    if (await OrderItemRepository.existsByTicketType(id)) throw new TicketTypeHasSalesError();
 
     const { count } = await TicketTypeRepository.deleteUnsold(id, expectedVersion);
     if (count === 0) await TicketTypeService.#throwWriteFailure(id, expectedVersion, new TicketTypeHasSalesError());

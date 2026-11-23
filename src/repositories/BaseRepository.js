@@ -16,10 +16,10 @@ export class BaseRepository {
     return this.model(tx).findUnique({ where });
   }
 
-  static async findManyPaginated({ skip, take, where, orderBy }, tx) {
+  static async findManyPaginated({ skip, take, where, orderBy, include }, tx) {
     const model = this.model(tx);
     const [data, total] = await Promise.all([
-      model.findMany({ skip, take, where, orderBy }),
+      model.findMany({ skip, take, where, orderBy, include }),
       model.count({ where }),
     ]);
     return { data, total };

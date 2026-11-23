@@ -1,5 +1,6 @@
 import { ROLES } from "../enums/role.js";
 import { EVENT_STATUSES } from "../enums/eventStatus.js";
+import { ORDER_STATUSES } from "../enums/orderStatus.js";
 import { errorExample, errorResponse } from "./helpers.js";
 
 const uuid = { type: "string", format: "uuid" };
@@ -59,6 +60,28 @@ export const components = {
         ...ticketTypeFields,
         availableQuantity: { type: "integer", minimum: 0, example: 100 },
         version,
+        createdAt: dateTime,
+        updatedAt: dateTime,
+      },
+    },
+    OrderItem: {
+      type: "object",
+      properties: {
+        id: uuid,
+        ticketTypeId: uuid,
+        quantity: { type: "integer", minimum: 1, maximum: 10, example: 2 },
+        unitPriceCents: { type: "integer", minimum: 0, example: 15000, description: "Preço unitário copiado no momento da compra" },
+        subtotalCents: { type: "integer", minimum: 0, example: 30000 },
+      },
+    },
+    Order: {
+      type: "object",
+      properties: {
+        id: uuid,
+        customerId: uuid,
+        status: { type: "string", enum: ORDER_STATUSES, example: "CONFIRMED" },
+        totalCents: { type: "integer", minimum: 0, example: 30000 },
+        items: { type: "array", items: { $ref: "#/components/schemas/OrderItem" } },
         createdAt: dateTime,
         updatedAt: dateTime,
       },
@@ -141,6 +164,25 @@ export const components = {
       description: "Informe ao menos um campo. totalQuantity não pode ficar abaixo do que já foi vendido.",
       properties: ticketTypeFields,
     },
+    OrderCreateInput: {
+      type: "object",
+      required: ["items"],
+      properties: {
+        items: {
+          type: "array",
+          minItems: 1,
+          description: "Cada tipo de ingresso pode aparecer uma única vez; máximo de 10 ingressos por tipo",
+          items: {
+            type: "object",
+            required: ["ticketTypeId", "quantity"],
+            properties: {
+              ticketTypeId: uuid,
+              quantity: { type: "integer", minimum: 1, maximum: 10, example: 2 },
+            },
+          },
+        },
+      },
+    },
   },
   parameters: {
     IfMatch: {
@@ -149,6 +191,13 @@ export const components = {
       required: true,
       description: "Versão atual do recurso (valor do ETag ou do campo version), ex.: \"1\"",
       schema: { type: "string", example: "\"1\"" },
+    },
+    IdempotencyKey: {
+      name: "Idempotency-Key",
+      in: "header",
+      required: true,
+      description: "Chave única por tentativa de compra (1–100 caracteres, ex.: um UUID). Repetir a chave devolve o pedido original sem nova baixa de estoque.",
+      schema: { type: "string", maxLength: 100, example: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" },
     },
     Id: { name: "id", in: "path", required: true, schema: uuid },
     EventId: { name: "eventId", in: "path", required: true, schema: uuid },

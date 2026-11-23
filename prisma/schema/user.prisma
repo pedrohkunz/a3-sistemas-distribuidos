@@ -9,4 +9,5 @@ model User {
   updatedAt   DateTime @updatedAt
 
   events Event[]
+  orders Order[]
 }
