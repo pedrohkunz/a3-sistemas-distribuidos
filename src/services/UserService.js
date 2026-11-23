@@ -1,6 +1,8 @@
 import { UserRepository } from "../repositories/UserRepository.js";
 import { EventRepository } from "../repositories/EventRepository.js";
+import { OrderRepository } from "../repositories/OrderRepository.js";
 import { UserHasEventsError } from "../errors/UserHasEventsError.js";
+import { UserHasOrdersError } from "../errors/UserHasOrdersError.js";
 import { Firebase } from "../config/firebase.js";
 import { UserNotFoundError } from "../errors/UserNotFoundError.js";
 import { PreconditionFailedError } from "../errors/PreconditionFailedError.js";
@@ -33,6 +35,7 @@ export class UserService {
     const user = await UserRepository.find(id);
     if (!user) throw new UserNotFoundError();
     if (await EventRepository.existsByOrganizer(id)) throw new UserHasEventsError();
+    if (await OrderRepository.existsByCustomer(id)) throw new UserHasOrdersError();
 
     const { count } = await UserRepository.delete(id, expectedVersion);
     if (count === 0) await UserService.#throwConflictOrNotFound(id);
@@ -44,6 +47,7 @@ export class UserService {
     const user = await UserRepository.find(id);
     if (!user) throw new UserNotFoundError();
     if (await EventRepository.existsByOrganizer(id)) throw new UserHasEventsError();
+    if (await OrderRepository.existsByCustomer(id)) throw new UserHasOrdersError();
 
     await UserRepository.delete(id, user.version);
     await Firebase.deleteUser(user.firebaseUid);
