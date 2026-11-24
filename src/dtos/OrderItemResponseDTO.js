@@ -1,3 +1,5 @@
+import { TicketResponseDTO } from "./TicketResponseDTO.js";
+
 export class OrderItemResponseDTO {
 
   id;
@@ -5,6 +7,7 @@ export class OrderItemResponseDTO {
   quantity;
   unitPriceCents;
   subtotalCents;
+  tickets;
 
   constructor(orderItem) {
     this.id = orderItem.id;
@@ -12,6 +15,7 @@ export class OrderItemResponseDTO {
     this.quantity = orderItem.quantity;
     this.unitPriceCents = orderItem.unitPriceCents;
     this.subtotalCents = orderItem.quantity * orderItem.unitPriceCents;
+    this.tickets = TicketResponseDTO.fromList(orderItem.tickets ?? []);
   }
 
   static fromEntity(orderItem) {

@@ -7,6 +7,8 @@ model OrderItem {
   quantity       Int
   unitPriceCents Int
 
+  tickets Ticket[]
+
   @@unique([orderId, ticketTypeId])
   @@index([ticketTypeId])
 }

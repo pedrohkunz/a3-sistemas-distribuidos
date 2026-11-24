@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { OrderRepository } from "../repositories/OrderRepository.js";
 import { TicketTypeRepository } from "../repositories/TicketTypeRepository.js";
+import { TicketRepository } from "../repositories/TicketRepository.js";
 import { serializableTransaction, transaction } from "../utils/transaction.js";
 import { OrderStatus } from "../enums/orderStatus.js";
 import { EventStatus } from "../enums/eventStatus.js";
@@ -38,7 +40,7 @@ export class OrderService {
       const orderItems = [];
       for (const { ticketTypeId, quantity } of OrderService.#sortByTicketType(items)) {
         const ticketType = await OrderService.#reserveTickets(ticketTypeId, quantity, tx);
-        orderItems.push({ ticketTypeId, quantity, unitPriceCents: ticketType.priceCents });
+        orderItems.push({ ticketTypeId, quantity, unitPriceCents: ticketType.priceCents, tickets: { create: OrderService.#buildTickets(quantity) } });
       }
 
       const totalCents = orderItems.reduce((sum, item) => sum + item.quantity * item.unitPriceCents, 0);
@@ -60,6 +62,7 @@ export class OrderService {
       for (const { ticketTypeId, quantity } of OrderService.#sortByTicketType(order.items)) {
         await TicketTypeRepository.incrementAvailable(ticketTypeId, quantity, tx);
       }
+      await TicketRepository.deleteByOrder(id, tx);
       return OrderRepository.find(id, tx);
     });
   }
@@ -89,5 +92,9 @@ export class OrderService {
 
   static #sortByTicketType(items) {
     return [...items].sort((a, b) => a.ticketTypeId.localeCompare(b.ticketTypeId));
+  }
+
+  static #buildTickets(quantity) {
+    return Array.from({ length: quantity }, () => ({ code: randomUUID() }));
   }
 }

@@ -5,7 +5,7 @@ export class OrderRepository extends BaseRepository {
 
   static modelName = "order";
 
-  static #include = { items: { orderBy: { ticketTypeId: "asc" } } };
+  static #include = { items: { orderBy: { ticketTypeId: "asc" }, include: { tickets: { orderBy: { code: "asc" } } } } };
 
   static find(id, tx) {
     return this.model(tx).findUnique({ where: { id }, include: OrderRepository.#include });
