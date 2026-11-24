@@ -42,9 +42,9 @@ export class TicketTypeRepository extends BaseRepository {
     });
   }
 
-  static deleteUnsold(id, version, tx) {
+  static deleteUnsold(id, version, totalQuantity, tx) {
     return this.model(tx).deleteMany({
-      where: { id, version, availableQuantity: { equals: this.model().fields.totalQuantity } },
+      where: { id, version, availableQuantity: totalQuantity },
     });
   }
 }
