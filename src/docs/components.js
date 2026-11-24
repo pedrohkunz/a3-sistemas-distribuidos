@@ -64,6 +64,13 @@ export const components = {
         updatedAt: dateTime,
       },
     },
+    Ticket: {
+      type: "object",
+      properties: {
+        id: uuid,
+        code: { type: "string", format: "uuid", description: "Código único do ingresso emitido" },
+      },
+    },
     OrderItem: {
       type: "object",
       properties: {
@@ -72,6 +79,7 @@ export const components = {
         quantity: { type: "integer", minimum: 1, maximum: 10, example: 2 },
         unitPriceCents: { type: "integer", minimum: 0, example: 15000, description: "Preço unitário copiado no momento da compra" },
         subtotalCents: { type: "integer", minimum: 0, example: 30000 },
+        tickets: { type: "array", items: { $ref: "#/components/schemas/Ticket" }, description: "Um ingresso emitido por unidade comprada" },
       },
     },
     Order: {

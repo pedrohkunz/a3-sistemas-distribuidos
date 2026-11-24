@@ -32,7 +32,7 @@ export const orderPaths = {
     post: {
       tags: ["Orders"],
       summary: "Cria um pedido (CUSTOMER)",
-      description: "Transação Serializable com retry. O estoque de cada tipo é baixado de forma atômica e o pedido é tudo ou nada. Pagamento simulado: o pedido nasce CONFIRMED. Repetir o Idempotency-Key devolve o pedido original (header Idempotent-Replayed: true) sem nova baixa de estoque.",
+      description: "Transação Serializable com retry. O estoque de cada tipo é baixado de forma atômica e o pedido é tudo ou nada. Pagamento simulado: o pedido nasce CONFIRMED e um ingresso é emitido por unidade comprada. Repetir o Idempotency-Key devolve o pedido original (header Idempotent-Replayed: true) sem nova baixa de estoque.",
       security: bearer,
       parameters: [ref("IdempotencyKey", "parameters")],
       requestBody: jsonBody("OrderCreateInput"),
@@ -78,7 +78,7 @@ export const orderPaths = {
     post: {
       tags: ["Orders"],
       summary: "Cancela um pedido (dono ou ADMIN)",
-      description: "Transação: o status muda para CANCELED de forma condicional (só a partir de CONFIRMED) e as quantidades voltam ao estoque com incremento atômico. Só é permitido antes do início dos eventos do pedido.",
+      description: "Transação: o status muda para CANCELED de forma condicional (só a partir de CONFIRMED), as quantidades voltam ao estoque com incremento atômico e os ingressos emitidos são removidos. Só é permitido antes do início dos eventos do pedido.",
       security: bearer,
       parameters: [ref("Id", "parameters")],
       responses: {

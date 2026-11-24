@@ -1,0 +1,8 @@
+model Ticket {
+  id          String    @id @default(uuid())
+  orderItemId String
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  code        String    @unique
+
+  @@index([orderItemId])
+}
